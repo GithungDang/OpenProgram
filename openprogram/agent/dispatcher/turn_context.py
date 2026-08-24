@@ -168,13 +168,25 @@ class TurnBindings:
         try:
             from openprogram.agent.session_config import (
                 load_session_run_config,
+                permission_from_config,
+                project_defaults,
                 sandbox_override_from_config,
             )
             from openprogram.sandbox import bind_turn_policy
             _cfg = load_session_run_config(req.session_id)
-            self._sandbox_token = bind_turn_policy(
-                sandbox_override_from_config(_cfg, req.session_id),
-            )
+            # permission_mode == "bypass" promises "no approval prompts and
+            # no sandbox limits" (the composer's own wording). Honor it even
+            # when the session's sandbox switch is on — otherwise a bypass
+            # turn on a platform without any sandbox backend hard-fails
+            # every command with SandboxUnavailable (refuse policy).
+            _perm = permission_from_config(
+                _cfg, default=project_defaults(req.session_id).get("permission_mode"))
+            if _perm == "bypass":
+                self._sandbox_token = bind_turn_policy(False)
+            else:
+                self._sandbox_token = bind_turn_policy(
+                    sandbox_override_from_config(_cfg, req.session_id),
+                )
         except Exception:
             self._sandbox_token = None
         return self
