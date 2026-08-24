@@ -423,9 +423,17 @@ async def stream_simple(
             params["parallel_tool_calls"] = False
 
     if opts.reasoning:
-        from openprogram.providers.thinking_spec import translate_reasoning
-        params["reasoning_effort"] = translate_reasoning(
-            model.provider or "openai", model.id, opts.reasoning)
+        # Windows-port note + upstream quirk guard: when a model declares
+        # thinking_levels == [] (no effort control — e.g. always-thinking
+        # models behind aggregators), sending reasoning_effort anyway makes
+        # the upstream 400 ("[1210] cannot be disabled; use low/high/max").
+        # An explicit empty list wins over the session knob; a missing
+        # attribute keeps the legacy behaviour.
+        levels = getattr(model, "thinking_levels", None)
+        if levels != []:
+            from openprogram.providers.thinking_spec import translate_reasoning
+            params["reasoning_effort"] = translate_reasoning(
+                model.provider or "openai", model.id, opts.reasoning)
 
     # Per-request speed / priority tier ("priority" = the Fast mode,
     # "flex" = cheaper-slower). The Responses path already forwards
