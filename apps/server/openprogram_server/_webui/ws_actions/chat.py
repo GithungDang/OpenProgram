@@ -429,6 +429,10 @@ async def handle_chat(ws, cmd: dict):
     agent_id = cmd.get("agent_id") or None
     thinking_effort = cmd.get("thinking_effort") or None
     exec_thinking_effort = cmd.get("exec_thinking_effort") or None
+    # DEBUG(perm-audit): ground truth for what the composer actually sends.
+    _s._log(f"[chat cmd] sid={str(session_id)[:20]} perm={cmd.get('permission_mode')!r} "
+            f"think={cmd.get('thinking_effort')!r} tools={cmd.get('tools')!r} "
+            f"sandbox={cmd.get('sandbox_enabled')!r}")
     tools_flag = cmd.get("tools")
     tools_profile = cmd.get("tools_profile") or None
     web_search_flag = bool(cmd.get("web_search"))
