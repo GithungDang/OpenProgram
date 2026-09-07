@@ -131,8 +131,10 @@ export function wsHandleChatAck(data: ChatAckData): void {
       }
     }
     if (typeof data.permission_mode === "string" && data.permission_mode) {
+      const pick = useSessionStore.getState().composerSettingsBySession[sid]
+        ?.permission_mode;
       useSessionStore.getState().setComposerSettings(
-        { effective_permission: data.permission_mode },
+        pick ? { effective_permission: pick } : { effective_permission: data.permission_mode },
         sid,
       );
     }
