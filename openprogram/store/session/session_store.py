@@ -701,8 +701,9 @@ class SessionStore:
     @contextmanager
     def _head_file_lock(self, git: GitSession):
         """Serialize every durable meta/HEAD writer across processes."""
-        import fcntl
         import hashlib
+
+        from openprogram import _compat as fcntl
 
         lock_root = git.path.parent / ".session-locks"
         lock_root.mkdir(parents=True, exist_ok=True)

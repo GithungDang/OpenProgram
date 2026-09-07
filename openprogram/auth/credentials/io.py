@@ -124,7 +124,7 @@ def _atomic_write(
                 "write", target, committed=False, cause=exc
             ) from exc
         try:
-            descriptor = os.open(temporary, os.O_RDONLY)
+            descriptor = os.open(temporary, os.O_RDWR)
             try:
                 os.fsync(descriptor)
             finally:
